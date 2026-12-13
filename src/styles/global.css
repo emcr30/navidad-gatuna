@@ -1,0 +1,258 @@
+/* ============================================================
+   Christmas Cat Village · estilos base
+   Paleta, tipografías y piezas comunes.
+   ============================================================ */
+
+:root {
+  /* Paleta */
+  --pink: #f6c6d4;          /* rosa pastel */
+  --raspberry: #c8476e;     /* rosa frambuesa */
+  --snow: #fbf8f4;          /* blanco nieve */
+  --cream: #fff3e4;         /* crema cálido */
+  --cherry: #e0566f;        /* rojo cereza */
+  --pine: #5f9e83;          /* verde pino suave */
+  --lilac: #c9b8ec;         /* lila pastel */
+  --light: #ffd97a;         /* amarillo de las luces */
+  --ice: #cfe0f7;           /* azul hielo */
+  --night: #2b2f5c;         /* cielo de noche */
+  --ink: #4a3a4f;           /* texto */
+  --ink-soft: #7a6880;
+
+  /* Tipografías */
+  --font-title: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Gochi Hand', 'Comic Sans MS', cursive;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 22px;
+  --shadow: 0 10px 30px rgba(74, 58, 79, 0.14);
+  --shadow-soft: 0 4px 14px rgba(74, 58, 79, 0.12);
+  --tap: 48px; /* tamaño mínimo para tocar con el dedo */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* nunca desplazamiento horizontal accidental */
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: #7fb8e6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.5;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--light);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+.app {
+  min-height: 100dvh;
+}
+
+.scene {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Botones ---------- */
+.btn-primary {
+  min-height: var(--tap);
+  padding: 0.85rem 1.8rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e7678d, var(--raspberry));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 0 #9d3657, 0 12px 24px rgba(200, 71, 110, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #9d3657, 0 6px 14px rgba(200, 71, 110, 0.3);
+}
+
+.btn-back,
+.btn-menu {
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-soft);
+  white-space: nowrap;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 0.8rem 0.6rem;
+}
+
+/* ---------- Contador de descubrimientos ---------- */
+.counter {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.counter__paw { width: 18px; height: 18px; color: var(--raspberry); }
+.icon { display: block; }
+.weather-badge .icon { width: 26px; height: 26px; }
+.sign-mini .icon { width: 28px; height: 28px; margin: auto; }
+.loading .icon { width: 48px; height: 48px; color: #fff; }
+.counter__num small {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.counter__bar {
+  width: 46px;
+  height: 7px;
+  border-radius: 99px;
+  background: #f3e3ea;
+  overflow: hidden;
+}
+.counter__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--raspberry));
+  transition: width 0.6s ease;
+}
+
+/* ---------- Avisos ---------- */
+.toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 60;
+}
+.toast {
+  max-width: min(92vw, 380px);
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both, toast-out 0.4s ease 2.4s forwards;
+}
+
+/* ---------- Gatitos ---------- */
+.cat {
+  position: relative;
+  display: inline-block;
+}
+.cat img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(74, 58, 79, 0.16));
+}
+.cat__bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 220px;
+  padding: 0.5rem 0.8rem;
+  border-radius: 16px;
+  background: #fff;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  box-shadow: var(--shadow-soft);
+  animation: pop-in 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  z-index: 5;
+}
+.cat__bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: #fff;
+}
+
+/* ---------- Nieve ---------- */
+.snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.snowfall--fixed {
+  position: fixed;
+  z-index: 20;
+}
+.snowfall--soft .snowflake {
+  background: #fff;
+  box-shadow: 0 0 4px rgba(160, 180, 220, 0.6);
+}
+.snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  font-size: 2.5rem;
+  animation: bob 1s ease-in-out infinite;
+}

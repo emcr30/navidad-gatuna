@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Imágenes originales y de trabajo (la página usa las optimizadas de public/images)
+navidadgatuna/
+*.textClipping

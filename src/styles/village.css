@@ -1,0 +1,663 @@
+/* ============================================================
+   Bienvenida + mapa del pueblo
+   ============================================================ */
+
+/* ---------- Bienvenida: le llega una carta ---------- */
+.welcome {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem 3rem;
+  background: linear-gradient(180deg, #4d8fd0 0%, #7fb8e6 45%, #bfe0f7 100%);
+}
+.welcome__hills {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -60px;
+  height: 200px;
+  border-radius: 50% 50% 0 0;
+  background: #fdfcf9;
+  box-shadow: 0 -10px 0 #e6eef8;
+}
+
+/* Sobre grande */
+.mail {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mail__title {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(40, 80, 140, 0.35);
+  animation: rise-in 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.mail__hint {
+  margin: 1.3rem 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: #fff;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.mail__cat {
+  width: 110px;
+  margin-top: 0.8rem;
+  filter: drop-shadow(0 8px 10px rgba(40, 80, 140, 0.3));
+  animation: bob 3s ease-in-out infinite;
+}
+.welcome.is-opening .mail__hint { opacity: 0; animation: none; }
+
+.envelope-big {
+  position: relative;
+  width: min(78vw, 300px);
+  aspect-ratio: 3 / 2;
+  perspective: 700px;
+  animation: envelope-arrive 1s cubic-bezier(0.2, 1.3, 0.4, 1) both, envelope-float 3s ease-in-out 1s infinite;
+}
+.welcome.is-opening .envelope-big { animation: none; }
+.envelope-big > span { position: absolute; display: block; }
+.envelope-big__back {
+  inset: 0;
+  border-radius: 10px;
+  background: #f3d9e2;
+  box-shadow: 0 18px 40px rgba(30, 60, 120, 0.35);
+}
+.envelope-big__paper {
+  left: 8%;
+  right: 8%;
+  top: 8%;
+  bottom: 6%;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(-45deg, #e0473f 0 10px, #fff 10px 16px, #2f7a45 16px 26px, #fff 26px 32px);
+  padding: 6px;
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.4, 1) 0.45s;
+}
+.envelope-big__paper::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 3px;
+  background: #fff;
+}
+.envelope-big__front {
+  inset: 0;
+  border-radius: 10px;
+  background:
+    linear-gradient(to top right, #fbe7ee 49.5%, transparent 50.5%) left / 51% 100% no-repeat,
+    linear-gradient(to top left, #fbe7ee 49.5%, transparent 50.5%) right / 51% 100% no-repeat;
+  z-index: 2;
+}
+.envelope-big__flap {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  background: #f7cfdc;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.6s ease;
+  z-index: 3;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+}
+.envelope-big__seal {
+  left: 50%;
+  top: 58%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  display: grid !important;
+  place-items: center;
+  background: var(--cherry);
+  color: #fff;
+  font-size: 1.3rem;
+  box-shadow: 0 3px 0 #a33a50, inset 0 0 0 3px rgba(255, 255, 255, 0.25);
+  z-index: 4;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.welcome.is-opening .envelope-big__seal { transform: scale(0); opacity: 0; }
+.welcome.is-opening .envelope-big__flap { transform: rotateX(180deg); z-index: 0; }
+.welcome.is-opening .envelope-big__paper { z-index: 1; }
+.welcome.is-opening .envelope-big__paper { transform: translateY(-70%); }
+
+/* La carta */
+.letter-wrap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  max-width: 900px;
+  animation: letter-unfold 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+.letter-img {
+  display: none;
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(30, 60, 120, 0.35);
+}
+.airmail {
+  width: 100%;
+  max-width: 460px;
+  padding: 12px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(-45deg, #e0473f 0 16px, #fff 16px 26px, #2f7a45 26px 42px, #fff 42px 52px);
+  box-shadow: 0 20px 50px rgba(30, 60, 120, 0.35);
+}
+.airmail__inner {
+  padding: 1.1rem 1.1rem 1.3rem;
+  border-radius: 4px;
+  background: #fff;
+  text-align: center;
+}
+.airmail__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.airmail__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Amatic SC', var(--font-hand);
+  font-weight: 700;
+  font-size: 3.1rem;
+  line-height: 0.9;
+  color: #e0473f;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.airmail__cat { width: 118px; }
+.airmail__greeting,
+.airmail__text {
+  font-family: 'Patrick Hand SC', var(--font-hand);
+  text-transform: uppercase;
+  color: #1f1a1c;
+  letter-spacing: 0.03em;
+}
+.airmail__greeting {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 1.35rem;
+}
+.airmail__text {
+  margin: 0 0 0.6rem;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+@media (min-width: 760px) and (min-height: 560px) {
+  .letter-img { display: block; }
+  .airmail { display: none; }
+}
+.letter-btn { animation: rise-in 0.6s ease 0.8s both; }
+
+.welcome__whoosh {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eaf4fd 55%, rgba(234, 244, 253, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.welcome.is-leaving .letter-wrap {
+  transition: transform 0.6s ease, opacity 0.6s ease;
+  transform: translateY(-20px) scale(0.96);
+  opacity: 0;
+}
+.welcome.is-leaving .welcome__whoosh { animation: whoosh 0.9s ease-in forwards; }
+
+/* ---------- Pueblo ---------- */
+.village {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 560px;
+  background: #6fb4e0;
+}
+.topbar--village {
+  flex: none;
+  background: linear-gradient(180deg, #3a78b8, #4f8fd0);
+}
+.topbar__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  line-height: 1.1;
+}
+@media (max-width: 400px) {
+  .topbar__title { display: none; }
+}
+
+.village__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* El mapa se desliza de lado (como el mapa de un videojuego) */
+.map-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: #6fb4e0;
+}
+.map-scroller::-webkit-scrollbar { display: none; }
+@media (pointer: fine) {
+  .map-scroller { cursor: grab; }
+  .map-scroller:active { cursor: grabbing; }
+}
+
+.map {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  user-select: none;
+}
+.map__backdrop,
+.map__paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Camino de tierra nevada con puntitos, estilo mapa de Mario */
+.road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.road--edge {
+  stroke: #d8c3a5;
+  stroke-width: 30;
+}
+.road--top {
+  stroke: #f6ead2;
+  stroke-width: 24;
+}
+.road--dots {
+  stroke: #e58aa6;
+  stroke-width: 7;
+  stroke-dasharray: 0 16;
+}
+.road--secret {
+  stroke: #a58bd8;
+  stroke-width: 7;
+  stroke-dasharray: 0 14;
+}
+.secret-road { transition: opacity 1.2s ease; }
+.secret-road.is-hidden { opacity: 0; }
+.secret-road.is-open { opacity: 1; }
+
+/* Gatitos de decoración que respiran un poquito */
+.decor {
+  position: absolute;
+  transform: translate(-50%, -85%);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(50, 70, 110, 0.2));
+  animation: breathe 4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* Paradas */
+.node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 104px;
+  z-index: 3;
+}
+.node__art {
+  position: absolute;
+  bottom: calc(50% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgba(50, 70, 110, 0.22));
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+.node:active .node__art,
+.node:hover .node__art {
+  transform: translateX(-50%) translateY(-5px);
+}
+.node__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff7d6;
+  border: 3px solid #f2b84b;
+  color: #f2b84b;
+  box-shadow: 0 4px 0 #d9a03a, 0 6px 12px rgba(50, 70, 110, 0.25);
+}
+.node__dot svg {
+  width: 20px;
+  height: 20px;
+  opacity: 0.55;
+}
+.node:not(.is-visited) .node__dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid #f2b84b;
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+.node.is-visited .node__dot {
+  background: var(--raspberry);
+  border-color: #fff;
+  color: #fff;
+  box-shadow: 0 4px 0 #9d3657, 0 6px 12px rgba(50, 70, 110, 0.3);
+}
+.node.is-visited .node__dot svg { opacity: 1; }
+.node--secret .node__dot {
+  background: #efe7ff;
+  border-color: #a58bd8;
+  color: #a58bd8;
+  box-shadow: 0 4px 0 #8a6fc0, 0 0 18px rgba(255, 217, 122, 0.8);
+}
+.node--secret:not(.is-visited) .node__dot::after { border-color: #a58bd8; }
+.node__label {
+  margin-top: 8px;
+  padding: 0.16rem 0.6rem;
+  border-radius: 10px;
+  background: #fffaf2;
+  border: 2px solid #e4c3ab;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #e4c3ab;
+}
+
+/* Mandarina, la gatita que camina por el mapa */
+.avatar {
+  position: absolute;
+  width: 60px;
+  transform: translate(-20%, -80%);
+  z-index: 4;
+  pointer-events: none;
+}
+.avatar img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 4px rgba(50, 70, 110, 0.35));
+}
+.avatar.is-moving { animation: bob 0.3s ease-in-out infinite; }
+
+/* Clima */
+.village .snowfall {
+  z-index: 6;
+}
+.snowfall {
+  transition: opacity 4s ease;
+}
+.snowfall:not(.is-active) { opacity: 0; }
+.weather-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(120, 120, 180, 0.28), rgba(200, 210, 240, 0.12));
+  opacity: 0;
+  transition: opacity 5s ease;
+}
+.village.is-snowing .weather-tint { opacity: 1; }
+.weather-badge {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.8rem;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-soft);
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+
+/* Cartel de bienvenida (se esconde al empezar a caminar) */
+.sign {
+  position: absolute;
+  left: 0.8rem;
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  z-index: 8;
+  width: min(calc(100% - 1.6rem), 340px);
+  padding: 1rem 1.1rem 1.05rem;
+  border-radius: 18px;
+  background: #fffaf2;
+  border: 3px solid #e4c3ab;
+  box-shadow: 0 6px 0 #d6b097, var(--shadow);
+  text-align: center;
+  animation: rise-in 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.sign__close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.sign__title {
+  margin: 0 1.2rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.22rem;
+  line-height: 1.2;
+  color: var(--raspberry);
+}
+.sign__subtitle {
+  margin: 0.35rem 0 0.3rem;
+  font-family: var(--font-hand);
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+.sign__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.sign-mini {
+  position: absolute;
+  left: 0.8rem;
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  z-index: 8;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fffaf2;
+  border: 3px solid #e4c3ab;
+  box-shadow: var(--shadow-soft);
+  font-size: 1.3rem;
+}
+
+/* ---------- Menú alternativo (hoja inferior) ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(35, 74, 125, 0.45);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sheet__panel {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 480px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  padding: 0.6rem 1rem calc(1.2rem + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--snow);
+  box-shadow: 0 -10px 40px rgba(20, 20, 60, 0.3);
+  transform: translate(-50%, 105%);
+  transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.sheet.is-open { pointer-events: auto; }
+.sheet.is-open .sheet__scrim { opacity: 1; }
+.sheet.is-open .sheet__panel { transform: translate(-50%, 0); }
+.sheet__grab {
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 0.6rem;
+  border-radius: 9px;
+  background: #e3d4dc;
+}
+.sheet__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  text-align: center;
+  color: var(--raspberry);
+}
+.sheet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.sheet__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 16px;
+  background: #fff;
+  border: 2px solid #f3e3ea;
+  text-align: left;
+  font-weight: 700;
+}
+.sheet__item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sheet__thumb {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--ink-soft);
+}
+.sheet__thumb img { width: 44px; height: 44px; object-fit: contain; }
+.sheet__thumb .icon { width: 22px; height: 22px; }
+.sheet__paw { color: var(--raspberry); }
+.sheet__paw .icon { width: 22px; height: 22px; }
+.sheet__name { flex: 1; }
+
+/* ---------- Diálogo de la historia ---------- */
+.dialog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  width: min(calc(100% - 1.6rem), 460px);
+  padding: 0.9rem 1rem 0.9rem 0.6rem;
+  border-radius: 20px;
+  background: #fffaf2;
+  border: 3px solid #4f8fd0;
+  box-shadow: 0 6px 0 #3a78b8, var(--shadow);
+  text-align: left;
+  animation: slide-up 0.5s ease;
+}
+.dialog__face {
+  width: 78px;
+  flex: none;
+  margin-top: -2.2rem;
+  filter: drop-shadow(0 4px 4px rgba(50, 70, 110, 0.3));
+  animation: bob 2.4s ease-in-out infinite;
+}
+.dialog__body { display: flex; flex-direction: column; gap: 0.2rem; }
+.dialog__name {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #3a78b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.dialog__text {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  animation: slide-up 0.35s ease;
+}
+.dialog__next {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+
+/* Páginas que se lleva el viento */
+.wind {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wind__page {
+  position: absolute;
+  left: -60px;
+  width: 34px;
+  height: 44px;
+  border-radius: 3px;
+  background: #fff repeating-linear-gradient(180deg, transparent 0 7px, #d7e4f3 7px 8px);
+  box-shadow: 0 3px 8px rgba(50, 70, 110, 0.25);
+  animation: page-fly 2.4s ease-in forwards;
+}
+@keyframes page-fly {
+  0%   { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translate(55vw, -40px) rotate(220deg); }
+  100% { transform: translate(115vw, 30px) rotate(480deg); opacity: 1; }
+}

@@ -47,4 +47,4 @@ lugares a los que fueron van en `public/images/photos/`, de preferencia en
    por ejemplo `christmas-cat-village.netlify.app`. Ese es el enlace para compartir.
 
 Cada `git push` vuelve a publicar la página automáticamente.
-Ver la página en el siguiente enlace `https://navidad-gatuna.netlify.app/`
+Ver la página en el siguiente enlace https://navidad-gatuna.netlify.app/

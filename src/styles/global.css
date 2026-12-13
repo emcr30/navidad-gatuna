@@ -257,3 +257,26 @@ button:focus-visible {
   font-size: 2.5rem;
   animation: bob 1s ease-in-out infinite;
 }
+
+/* Botón de la música de fondo (arriba a la izquierda, debajo de la barra) */
+.music-toggle {
+  position: fixed;
+  left: calc(0.75rem + env(safe-area-inset-left));
+  top: calc(4.4rem + env(safe-area-inset-top));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--raspberry);
+  box-shadow: 0 4px 10px rgba(50, 70, 110, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.music-toggle:active { transform: scale(0.9); }
+.music-toggle svg { width: 20px; height: 20px; }
+.music-toggle.is-off { color: #8a97ad; opacity: 0.8; }

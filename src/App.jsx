@@ -3,6 +3,7 @@ import Welcome from './pages/Welcome.jsx'
 import Village from './pages/Village.jsx'
 import Place from './pages/Place.jsx'
 import Toast from './components/Toast.jsx'
+import MusicToggle from './components/MusicToggle.jsx'
 import { ProgressProvider } from './hooks/useProgress.jsx'
 import { useHashRoute } from './hooks/useHashRoute.js'
 
@@ -32,6 +33,7 @@ export default function App() {
         </div>
       )}
       <Toast />
+      <MusicToggle />
     </ProgressProvider>
   )
 }

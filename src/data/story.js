@@ -95,17 +95,17 @@ export const stop3 = {
     album: 'Lover Kitten',
     song: 'Daylight',
     artist: 'Taylor Swift',
-    lyric: 'I once believed love would be burning red',
-    youtube: 'https://www.youtube.com/watch?v=u9raS7-NisU'
+    lyric: 'I dont wanna look at anything else now that I saw you',
+    youtube: 'https://youtu.be/u9raS7-NisU?list=RDu9raS7-NisU&t=25'
   },
   {
     id: 'folklore',
     cover: '/images/rocola/disco-3.webp',
     album: 'Folklore Kittens',
-    song: 'invisible string',
+    song: 'seven',
     artist: 'Taylor Swift',
-    lyric: 'Isn’t it just so pretty to think',
-    youtube: 'https://www.youtube.com/watch?v=OuFnpmGwg5k'
+    lyric: 'And I think you should come live with me and we can be pirates',
+    youtube: 'https://youtu.be/pEY-GPsru_E?list=RDpEY-GPsru_E&t=82'
   },
   {
     id: 'morning',
@@ -113,8 +113,8 @@ export const stop3 = {
     album: 'Morning Glory',
     song: 'Wonderwall',
     artist: 'Oasis',
-    lyric: 'I don’t believe that anybody feels the way I do',
-    youtube: 'https://www.youtube.com/watch?v=bx1Bh8ZvH84'
+    lyric: 'I dont believe that anybody feels the way I do about you now',
+    youtube: 'https://youtu.be/bx1Bh8ZvH84?list=RDbx1Bh8ZvH84&t=48'
   },
   {
     id: 'slide',
@@ -123,7 +123,7 @@ export const stop3 = {
     song: 'Slide Away',
     artist: 'Oasis',
     lyric: 'I dream of you and all the things you say',
-    youtube: 'https://www.youtube.com/watch?v=3GCSUSwcDwg',
+    youtube: 'https://youtu.be/3GCSUSwcDwg?list=RD3GCSUSwcDwg&t=32ss',
     secret: true
   },
 ],

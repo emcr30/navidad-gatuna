@@ -8,6 +8,12 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+# La canción de fondo también: se descarga una sola vez.
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
 # Cualquier dirección rara (por ejemplo /.netlify/callback) abre la página igual.
 [[redirects]]
   from = "/*"

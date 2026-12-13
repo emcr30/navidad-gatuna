@@ -1,10 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import { setupBackgroundMusic } from './hooks/bgMusic.js'
 import './styles/global.css'
 import './styles/animations.css'
 import './styles/village.css'
 import './styles/place.css'
+
+setupBackgroundMusic()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import PlaceScene from '../../components/PlaceScene.jsx'
 import { placeById } from '../../data/places.js'
 import { stop8, LETTER_PAGE } from '../../data/story.js'
-import { navigate } from '../../hooks/useHashRoute.js'
+import { goToNext } from '../../components/NextStopButton.jsx'
 import { useProgress } from '../../hooks/useProgress.jsx'
 
 /** Parada 8 · Oficina de Correos: tres sobres sobre la mesa; el tercero trae la página. */
@@ -123,7 +123,7 @@ export default function PostOffice() {
               <img src={stop8.mailCat} alt="" />
               <p>{stop8.reaction}</p>
             </div>
-            <button type="button" className="btn-primary post-end__next" onClick={() => navigate('/pueblo')}>
+            <button type="button" className="btn-primary post-end__next" onClick={() => goToNext('estacion')}>
               {stop8.next}
             </button>
           </section>

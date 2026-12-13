@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import PlaceScene from '../../components/PlaceScene.jsx'
+import NextStopButton from '../../components/NextStopButton.jsx'
 import { PawIcon } from '../../components/icons.jsx'
 import { placeById } from '../../data/places.js'
 import { stop4, LETTER_PAGE } from '../../data/story.js'
@@ -30,8 +31,9 @@ const PINES = [
 /** Parada 4 · Bosque nevado: encontrar a los 5 gatitos escondidos. */
 export default function SecretForest() {
   const place = placeById.bosque
-  const { discover, isFound } = useProgress()
-  const [found, setFound] = useState(() => (isFound('pagina:bosque') ? stop4.hiding.map((_, i) => i) : []))
+  const { discover } = useProgress()
+  // Cada vez que entra, los gatitos vuelven a esconderse (el progreso sigue guardado).
+  const [found, setFound] = useState([])
   const [last, setLast] = useState(null) // índice del último encontrado
   const msgRef = useRef(null)
   const done = found.length === stop4.hiding.length
@@ -95,6 +97,7 @@ export default function SecretForest() {
               <p>{stop4.celebrate.text}</p>
             </div>
             <img className="reveal__img reveal__img--wide" src={LETTER_PAGE} alt="Página de la carta" />
+            <NextStopButton from="bosque" />
           </section>
         )}
       </div>

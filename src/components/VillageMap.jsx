@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import MapBackdrop from './MapBackdrop.jsx'
-import { PawIcon } from './icons.jsx'
+import { LockIcon, PawIcon } from './icons.jsx'
+import { peekWalkRequest, takeWalkRequest } from '../hooks/walkRequest.js'
 import { places, placeById, route, bridges, mapDecor, WORLD } from '../data/places.js'
 import { cats } from '../data/assets.js'
 import { useProgress } from '../hooks/useProgress.jsx'
@@ -29,16 +30,34 @@ function branchPath(from, to) {
   return `M${from.x} ${from.y} Q${mx} ${my} ${to.x} ${to.y}`
 }
 
-/** Distancia a lo largo del camino donde queda cada parada. */
-function lengthsAt(pathEl, nodes) {
+/**
+ * Distancia a lo largo del camino donde queda cada parada.
+ * Se calcula UNA sola vez (se guarda en `cache`): primero a saltos grandes
+ * y luego se afina cerca del mejor punto. Antes era lo que más trababa el mapa.
+ */
+const cache = {}
+function lengthsAt(pathEl, nodes, key) {
+  if (cache[key]) return cache[key]
   const total = pathEl.getTotalLength()
+  const dist = (l, n) => {
+    const p = pathEl.getPointAtLength(l)
+    return (p.x - n.x) ** 2 + (p.y - n.y) ** 2
+  }
   const out = {}
   nodes.forEach((n) => {
     let best = 0
     let bestD = Infinity
-    for (let l = 0; l <= total; l += 3) {
-      const p = pathEl.getPointAtLength(l)
-      const d = (p.x - n.x) ** 2 + (p.y - n.y) ** 2
+    for (let l = 0; l <= total; l += 24) {
+      const d = dist(l, n)
+      if (d < bestD) {
+        bestD = d
+        best = l
+      }
+    }
+    const from = Math.max(0, best - 24)
+    const to = Math.min(total, best + 24)
+    for (let l = from; l <= to; l += 1) {
+      const d = dist(l, n)
       if (d < bestD) {
         bestD = d
         best = l
@@ -46,6 +65,7 @@ function lengthsAt(pathEl, nodes) {
     }
     out[n.id] = best
   })
+  cache[key] = out
   return out
 }
 
@@ -74,8 +94,8 @@ function Bridge({ a, b }) {
 }
 
 
-export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
-  const { position, setPosition, isFound } = useProgress()
+export default function VillageMap({ onArrive, onFirstMove, onWalkStart, secretUnlocked, active = true }) {
+  const { position, setPosition, isFound, isUnlocked, nextStop, blockerOf, say } = useProgress()
   const reduced = useReducedMotion()
   const scrollerRef = useRef(null)
   const mainRef = useRef(null)
@@ -83,6 +103,8 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
   const lengths = useRef({ main: {}, branch: 0 })
   const walking = useRef(false)
   const drag = useRef(null)
+  const avatarEl = useRef(null)
+  const avatarImg = useRef(null)
 
   const start = placeById[position] || places[0]
   const [avatar, setAvatar] = useState({ x: start.x, y: start.y, flip: false, moving: false })
@@ -99,7 +121,7 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
   )
 
   useLayoutEffect(() => {
-    if (mainRef.current) lengths.current.main = lengthsAt(mainRef.current, mainStops)
+    if (mainRef.current) lengths.current.main = lengthsAt(mainRef.current, mainStops, 'main')
     if (branchRef.current) lengths.current.branch = branchRef.current.getTotalLength()
   }, [mainStops])
 
@@ -112,10 +134,19 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
     el.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' })
   }, [])
 
+  // Cuando el mapa vuelve a mostrarse, centrar la vista en Mandarina.
   useLayoutEffect(() => {
-    follow(start.x)
+    if (active) follow(avatar.x)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [active])
+
+  // Si la posición cambia desde el menú (sin caminar), Mandarina aparece ahí.
+  useEffect(() => {
+    if (walking.current) return
+    const p = placeById[position]
+    if (p && (p.x !== avatar.x || p.y !== avatar.y)) setAvatar({ x: p.x, y: p.y, flip: false, moving: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [position])
 
   /** Tramos de camino para ir de una parada a otra. */
   const segmentsTo = useCallback((fromId, toId) => {
@@ -144,6 +175,7 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
         onArrive(id)
         return
       }
+      onWalkStart?.(id) // empieza a cargar la parada mientras camina
       const segs = segmentsTo(position, id)
       const dist = segs.reduce((s, g) => s + Math.abs(g.b - g.a), 0)
       const duration = Math.min(MAX_WALK, Math.max(0.6, dist / SPEED)) * 1000
@@ -167,20 +199,58 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
         }
         if (Math.abs(point.x - lastX) > 0.4) flip = point.x < lastX
         lastX = point.x
-        setAvatar({ x: point.x, y: point.y, flip, moving: t < 1 })
+        // Solo se mueve Mandarina (sin redibujar todo el mapa en cada cuadro).
+        const el = avatarEl.current
+        if (el) {
+          el.style.left = `${(point.x / W) * 100}%`
+          el.style.top = `${(point.y / H) * 100}%`
+          el.classList.add('is-moving')
+        }
+        if (avatarImg.current) avatarImg.current.style.transform = flip ? 'scaleX(-1)' : 'none'
         follow(point.x)
         if (t < 1) {
           requestAnimationFrame(frame)
         } else {
           walking.current = false
+          el?.classList.remove('is-moving')
+          setAvatar({ x: point.x, y: point.y, flip, moving: false })
           setPosition(id)
           setTimeout(() => onArrive(id), 280)
         }
       }
       requestAnimationFrame(frame)
     },
-    [position, reduced, segmentsTo, setPosition, onArrive, onFirstMove, avatar.x, avatar.flip, follow],
+    [position, reduced, segmentsTo, setPosition, onArrive, onFirstMove, onWalkStart, avatar.x, avatar.flip, follow],
   )
+
+  /** Toca una huellita: si la parada todavía está cerrada, solo avisa. */
+  const tryWalk = (id) => {
+    if (!isUnlocked(id)) {
+      const b = blockerOf(id)
+      say(b ? `Primero termina «${b.short}» ♡` : 'Todavía no se puede ♡')
+      return
+    }
+    walkTo(id)
+  }
+
+  // "Seguir a la siguiente parada": al volver al mapa, Mandarina camina sola.
+  const walkRef = useRef(walkTo)
+  walkRef.current = walkTo
+  // La orden se "usa" recién cuando Mandarina empieza a caminar (antes se perdía a veces).
+  useEffect(() => {
+    if (!active || !peekWalkRequest()) return
+    let t
+    const tryStart = (tries) => {
+      t = setTimeout(() => {
+        const ready = Object.keys(lengths.current.main).length > 0
+        if ((walking.current || !ready) && tries < 10) return tryStart(tries + 1)
+        const id = takeWalkRequest()
+        if (id) walkRef.current(id)
+      }, tries === 0 ? 450 : 150)
+    }
+    tryStart(0)
+    return () => clearTimeout(t)
+  }, [active])
 
   // Arrastrar el mapa con el mouse (en celular se desliza con el dedo de forma nativa).
   const onPointerDown = (e) => {
@@ -245,21 +315,24 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
         {visible.map((p) => {
           const visited = isFound(`lugar:${p.id}`)
           const here = p.id === position
+          const locked = !isUnlocked(p.id)
+          const isNext = p.id === nextStop
           return (
             <button
               key={p.id}
               type="button"
-              className={`node ${visited ? 'is-visited' : ''} ${here ? 'is-here' : ''} ${p.branchFrom ? 'node--secret' : ''}`}
+              className={`node ${visited ? 'is-visited' : ''} ${here ? 'is-here' : ''} ${p.branchFrom ? 'node--secret' : ''} ${locked ? 'is-locked' : ''} ${isNext ? 'is-next' : ''}`}
               style={pct(p.x, p.y)}
-              onClick={guardClick(() => walkTo(p.id))}
-              aria-label={`${p.name}${visited ? ' (visitado)' : ''}`}
+              onClick={guardClick(() => tryWalk(p.id))}
+              aria-label={`${p.name}${locked ? ' (cerrado)' : visited ? ' (visitado)' : ''}`}
             >
               {p.art && (
                 <img className="node__art" src={p.art} alt="" style={{ width: p.artSize || 72 }} draggable="false" />
               )}
-              <span className="node__dot">
-                <PawIcon />
-              </span>
+              {isNext && (
+                <span className="node__start">{p.id === 'inicio' ? '¡Empieza aquí!' : '¡Sigue aquí!'}</span>
+              )}
+              <span className="node__dot">{locked ? <LockIcon /> : <PawIcon />}</span>
               <span className="node__label">
                 {visited || !p.branchFrom ? p.short : '???'}
               </span>
@@ -267,8 +340,8 @@ export default function VillageMap({ onArrive, onFirstMove, secretUnlocked }) {
           )
         })}
 
-        <div className={`avatar ${avatar.moving ? 'is-moving' : ''}`} style={pct(avatar.x, avatar.y)} aria-hidden="true">
-          <img src={cats.naranjaSueter} alt="" style={{ transform: avatar.flip ? 'scaleX(-1)' : 'none' }} />
+        <div ref={avatarEl} className="avatar" style={pct(avatar.x, avatar.y)} aria-hidden="true">
+          <img ref={avatarImg} src={cats.naranjaSueter} alt="" style={{ transform: avatar.flip ? 'scaleX(-1)' : 'none' }} />
         </div>
       </div>
     </div>

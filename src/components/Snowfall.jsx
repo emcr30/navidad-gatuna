@@ -6,9 +6,12 @@ import { useMemo } from 'react'
  * Con "reducir movimiento" activado, la nieve no se muestra.
  */
 export default function Snowfall({ count = 36, active = true, className = '' }) {
+  // En celulares o equipos modestos, la mitad de copos (se ve igual de bonito).
+  const light = typeof window !== 'undefined' && (window.innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4)
+  const n = light ? Math.ceil(count / 2) : count
   const flakes = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => ({
+      Array.from({ length: n }, (_, i) => ({
         id: i,
         left: Math.random() * 105 - 5,
         size: 3 + Math.random() * 5,
@@ -17,7 +20,7 @@ export default function Snowfall({ count = 36, active = true, className = '' }) 
         drift: 20 + Math.random() * 70, // el viento empuja un poco hacia la derecha
         opacity: 0.55 + Math.random() * 0.45,
       })),
-    [count],
+    [n],
   )
 
   return (

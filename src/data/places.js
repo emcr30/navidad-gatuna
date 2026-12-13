@@ -189,3 +189,22 @@ export const mapDecor = [
   { img: cats.naranjaChocolate, x: 330, y: 220, size: 54 },
   { img: cats.negroGalletas, x: 1520, y: 560, size: 56 },
 ]
+
+/**
+ * ORDEN DE LAS PARADAS y cuándo se considera TERMINADA cada una.
+ * Una parada se abre solo cuando la anterior está terminada.
+ * `doneWhen`: lo que tiene que haber encontrado ahí (ids de surprises.js),
+ * o 'hecho:<id>' para paradas que no tienen página (la Casita).
+ */
+export const stopOrder = [
+  { id: 'inicio', doneWhen: ['hecho:inicio'] },
+  { id: 'tienda', doneWhen: ['regalo:regalo1', 'regalo:regalo2', 'regalo:regalo3'] },
+  { id: 'cafe', doneWhen: ['pagina:cafe'] },
+  { id: 'bosque', doneWhen: ['pagina:bosque'] },
+  { id: 'album', doneWhen: ['pagina:album'] },
+  { id: 'arbol', doneWhen: ['pagina:puzzle'] },
+  { id: 'jardin', doneWhen: ['pagina:jardin'] },
+  { id: 'correo', doneWhen: ['pagina:correo'] },
+  { id: 'estacion', doneWhen: ['pagina:estacion'] },
+  { id: 'secreto', doneWhen: [] },
+]

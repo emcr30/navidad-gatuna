@@ -2,9 +2,13 @@ import { useEffect } from 'react'
 import CatCharacter from './CatCharacter.jsx'
 import DiscoveryCounter from './DiscoveryCounter.jsx'
 import Snowfall from './Snowfall.jsx'
+import NextStopButton from './NextStopButton.jsx'
 import { messages } from '../data/messages.js'
 import { navigate } from '../hooks/useHashRoute.js'
 import { useProgress } from '../hooks/useProgress.jsx'
+
+// Estas paradas ya traen su propio botón final.
+const OWN_END_BUTTON = ['inicio', 'tienda', 'bosque', 'correo', 'estacion', 'secreto']
 
 /**
  * Marco común de cada lugar: botón de volver, título, gatito residente
@@ -36,6 +40,8 @@ export default function PlaceScene({ place, children, hideHero = false, wide = f
       </section>
 
       <section className={`place__body ${wide ? 'place__body--wide' : ''}`}>{children}</section>
+
+      {!OWN_END_BUTTON.includes(place.id) && <NextStopButton from={place.id} />}
     </main>
   )
 }

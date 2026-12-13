@@ -318,7 +318,6 @@
   transform: translate(-50%, -85%);
   height: auto;
   pointer-events: none;
-  filter: drop-shadow(0 4px 4px rgba(50, 70, 110, 0.2));
   animation: breathe 4s ease-in-out infinite;
   transform-origin: bottom center;
 }
@@ -412,6 +411,7 @@
   height: auto;
   filter: drop-shadow(0 4px 4px rgba(50, 70, 110, 0.35));
 }
+.avatar { will-change: left, top; }
 .avatar.is-moving { animation: bob 0.3s ease-in-out infinite; }
 
 /* Clima */
@@ -660,4 +660,71 @@
   10%  { opacity: 1; }
   50%  { transform: translate(55vw, -40px) rotate(220deg); }
   100% { transform: translate(115vw, 30px) rotate(480deg); opacity: 1; }
+}
+
+/* Paradas cerradas: se ven, pero apagaditas y con candado */
+.node.is-locked .node__art { filter: grayscale(0.55) brightness(1.05); opacity: 0.7; }
+.node.is-locked .node__dot {
+  background: #eef2f8;
+  border-color: #b9c4d6;
+  color: #8a97ad;
+  box-shadow: 0 4px 0 #a5b1c5, 0 6px 12px rgba(50, 70, 110, 0.18);
+}
+.node.is-locked .node__dot svg { width: 17px; height: 17px; opacity: 0.9; }
+.node.is-locked .node__dot::after { display: none; }
+.node.is-locked .node__label { opacity: 0.75; }
+
+/* La parada que toca ahora: brilla y tiene su cartelito */
+.node.is-next .node__dot {
+  background: #fff1a8;
+  border-color: #ff9f6e;
+  color: #e5764a;
+}
+.node.is-next .node__dot::after { border-color: #ff9f6e; }
+.node__start {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: var(--raspberry);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #9d3657, 0 6px 12px rgba(50, 70, 110, 0.25);
+  transform: translateX(-50%);
+  animation: start-hop 1.6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+.node__start::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-bottom-color: var(--raspberry);
+}
+.node.is-next .node__label { visibility: hidden; }
+@keyframes start-hop {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(4px); }
+}
+
+/* Menú de lugares */
+.sheet__item.is-locked { opacity: 0.55; }
+.sheet__item.is-next { outline: 3px solid #ff9f6e; outline-offset: -3px; }
+.sheet__next {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--raspberry);
+}
+.sign__start {
+  margin: 0.5rem 0 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--raspberry);
 }

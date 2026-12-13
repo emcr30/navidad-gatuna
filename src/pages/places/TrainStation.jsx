@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import PlaceScene from '../../components/PlaceScene.jsx'
 import { placeById } from '../../data/places.js'
 import { stop9, LETTER_PAGE } from '../../data/story.js'
-import { navigate } from '../../hooks/useHashRoute.js'
+import { goToNext } from '../../components/NextStopButton.jsx'
 import { useProgress } from '../../hooks/useProgress.jsx'
 
 /** Parada 9 · Estación de tren: el boleto pendiente y la última página. */
@@ -114,7 +114,7 @@ export default function TrainStation() {
               <img src={stop9.trainCat} alt="" />
               <p>{stop9.done}</p>
             </div>
-            <button type="button" className="btn-primary station__castle" onClick={() => navigate('/pueblo')}>
+            <button type="button" className="btn-primary station__castle" onClick={() => goToNext('secreto')}>
               {stop9.castle}
             </button>
           </section>

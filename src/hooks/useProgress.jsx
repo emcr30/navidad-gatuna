@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { TOTAL_SURPRISES } from '../data/surprises.js'
+import { placeById, stopOrder } from '../data/places.js'
 
 /**
  * Progreso de la visita, guardado solo en el navegador (localStorage).
@@ -51,10 +52,36 @@ export function ProgressProvider({ children }) {
     if (message && !state.notices.includes(id)) setToast({ id, message, at: Date.now() })
   }, [state.notices])
 
+  /** Avisito que no se guarda (por ejemplo: "primero termina la Casita"). */
+  const say = useCallback((message) => setToast({ id: 'aviso', message, at: Date.now() }), [])
+
+  /** Marca como terminada una parada que no tiene página (la Casita). */
+  const markDone = useCallback((id) => {
+    setState((s) => (s.notices.includes(`hecho:${id}`) ? s : { ...s, notices: [...s.notices, `hecho:${id}`] }))
+  }, [])
+
   const setPosition = useCallback((position) => setState((s) => ({ ...s, position })), [])
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo(() => {
+    const has = (id) => state.found.includes(id) || state.notices.includes(id)
+    const ownDone = stopOrder.map((st) => st.doneWhen.length > 0 && st.doneWhen.every(has))
+    // Si ya terminó una parada de más adelante, las anteriores también cuentan como hechas.
+    const done = ownDone.map((_, i) => ownDone.slice(i).some(Boolean))
+    const indexOf = (id) => stopOrder.findIndex((st) => st.id === id)
+    const isDone = (id) => !!done[indexOf(id)]
+    const isUnlocked = (id) => {
+      const i = indexOf(id)
+      return i <= 0 || done[i - 1] || done[i]
+    }
+    const nextIndex = done.findIndex((d) => !d)
+    const nextStop = nextIndex === -1 ? null : stopOrder[nextIndex].id
+    const after = (id) => stopOrder[indexOf(id) + 1]?.id || null
+    const blockerOf = (id) => {
+      const i = indexOf(id)
+      const first = done.findIndex((d, k) => k < i && !d)
+      return first === -1 ? null : placeById[stopOrder[first].id]
+    }
+    return {
       found: state.found,
       notices: state.notices,
       position: state.position,
@@ -66,9 +93,15 @@ export function ProgressProvider({ children }) {
       setPosition,
       toast,
       clearToast: () => setToast(null),
-    }),
-    [state, discover, notifyOnce, setPosition, toast],
-  )
+      say,
+      markDone,
+      isDone,
+      isUnlocked,
+      nextStop,
+      after,
+      blockerOf,
+    }
+  }, [state, discover, notifyOnce, setPosition, say, markDone, toast])
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
 }

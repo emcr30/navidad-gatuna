@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import PlaceScene from '../../components/PlaceScene.jsx'
+import NextStopButton from '../../components/NextStopButton.jsx'
 import { placeById } from '../../data/places.js'
 import { stop2 } from '../../data/story.js'
 import { useProgress } from '../../hooks/useProgress.jsx'
@@ -17,9 +18,13 @@ export default function GiftShop() {
   const [taps, setTaps] = useState(0)
   const [thiefPos, setThiefPos] = useState({ x: 50, y: 40 })
   const panelRef = useRef(null)
+  // Regalos abiertos en ESTA visita: al entrar siempre se ven cerraditos, listos para abrir.
+  const [openedNow, setOpenedNow] = useState([])
+  const allOpened = stop2.gifts.every((g) => openedNow.includes(g.id))
 
   const open = (gift) => {
     setActive(gift)
+    setOpenedNow((o) => (o.includes(gift.id) ? o : [...o, gift.id]))
     setTaps(0)
     setThiefPos({ x: 50, y: 40 })
     if (gift.thief && !isFound(`regalo:${gift.id}`)) {
@@ -48,7 +53,7 @@ export default function GiftShop() {
     <PlaceScene place={place}>
       <div className="shop__shelf">
         {stop2.gifts.map((g, i) => {
-          const opened = isFound(`regalo:${g.id}`)
+          const opened = openedNow.includes(g.id)
           return (
             <button
               key={g.id}
@@ -106,6 +111,8 @@ export default function GiftShop() {
                   }}
                 />
                 <p className="reveal__text reveal__text--big">{active.text}</p>
+                {/* El botón para seguir sale solo al terminar: con los 3 regalos abiertos */}
+                {allOpened && <NextStopButton from="tienda" />}
               </>
             )}
           </section>
